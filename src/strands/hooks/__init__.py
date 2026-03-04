@@ -27,6 +27,25 @@ Example Usage:
 
 This replaces the older callback_handler approach with a more composable,
 type-safe system that supports multiple subscribers per event type.
+
+Token Budget Management:
+    The TokenBudgetManager provides usage tracking and budget enforcement:
+
+    ```python
+    from strands.hooks import TokenBudgetManager
+
+    budget = TokenBudgetManager(
+        max_tokens_per_invocation=10000,
+        max_total_tokens=100000,
+        warn_threshold_percent=80.0,
+    )
+
+    agent = Agent(hooks=[budget])
+    result = agent("Hello!")
+
+    print(f"Tokens used: {budget.total_tokens_used}")
+    print(f"Remaining: {budget.get_remaining_budget()}")
+    ```
 """
 
 from .events import (
@@ -46,8 +65,16 @@ from .events import (
     MultiAgentInitializedEvent,
 )
 from .registry import BaseHookEvent, HookCallback, HookEvent, HookProvider, HookRegistry
+from .token_budget_manager import (
+    BudgetAction,
+    InvocationUsage,
+    TokenBudgetExceededError,
+    TokenBudgetManager,
+    TokenUsageSnapshot,
+)
 
 __all__ = [
+    # Core events
     "AgentInitializedEvent",
     "BeforeInvocationEvent",
     "BeforeToolCallEvent",
@@ -56,15 +83,22 @@ __all__ = [
     "AfterModelCallEvent",
     "AfterInvocationEvent",
     "MessageAddedEvent",
+    # Registry and protocols
     "HookEvent",
     "HookProvider",
     "HookCallback",
     "HookRegistry",
-    "HookEvent",
     "BaseHookEvent",
+    # Multiagent events
     "AfterMultiAgentInvocationEvent",
     "AfterNodeCallEvent",
     "BeforeMultiAgentInvocationEvent",
     "BeforeNodeCallEvent",
     "MultiAgentInitializedEvent",
+    # Token budget management
+    "TokenBudgetManager",
+    "TokenUsageSnapshot",
+    "InvocationUsage",
+    "TokenBudgetExceededError",
+    "BudgetAction",
 ]
